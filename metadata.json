@@ -1,0 +1,6 @@
+{
+  "name": "HydroTwin",
+  "description": "Sistem pemodelan dan monitoring hidrolika jaringan distribusi air berbasis WebGIS dengan solver Hazen-Williams murni dan integrasi MQTT Digital Twin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

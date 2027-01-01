@@ -1,0 +1,282 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom Leaflet SCADA Dark Styling */
+.leaflet-container {
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #09101c;
+  background-image:
+    linear-gradient(rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+  background-size: 48px 48px;
+  font-family: var(--font-sans);
+}
+
+.leaflet-container.hydro-basemap-light {
+  background-color: #e2e8f0;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.25) 1px, transparent 1px);
+}
+
+.leaflet-container.hydro-tiles-carto-dark .leaflet-tile-pane {
+  filter: brightness(1.45) contrast(1.12);
+}
+
+.leaflet-container.hydro-tiles-osm-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(0.95) saturate(0.65);
+}
+
+.leaflet-container img.leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  mix-blend-mode: normal !important;
+}
+
+/* Apply drawing tool cursor via outer wrapper so React never overwrites Leaflet's container classes */
+.hydro-tool-draw .leaflet-container,
+.hydro-tool-draw .leaflet-container.leaflet-grab,
+.hydro-tool-draw .leaflet-container .leaflet-interactive {
+  cursor: crosshair !important;
+}
+
+.hydro-tool-draw .leaflet-container .hydro-node-icon {
+  cursor: pointer !important;
+}
+
+.leaflet-bar {
+  border: 1px solid #1e293b !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+.leaflet-bar a {
+  background-color: #0b111d !important;
+  color: #cbd5e1 !important;
+  border-bottom-color: #1e293b !important;
+}
+
+.leaflet-bar a:hover {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(7, 11, 18, 0.78) !important;
+  color: #64748b !important;
+  font-size: 10px !important;
+  border-top-left-radius: 4px;
+}
+
+.leaflet-control-attribution a {
+  color: #94a3b8 !important;
+}
+
+.hydro-basemap-light .leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.85) !important;
+  color: #475569 !important;
+}
+
+/* Custom High-Contrast Tooltip for Pipes, Nodes, Search Pins & GPS (all basemaps) */
+.leaflet-tooltip.hydro-tooltip,
+.hydro-tooltip {
+  background: rgba(15, 23, 42, 0.96) !important;
+  border: 1px solid #334155 !important;
+  border-radius: 10px !important;
+  color: #f1f5f9 !important;
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.55),
+    0 8px 10px -6px rgba(0, 0, 0, 0.4) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  padding: 9px 11px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  opacity: 1 !important;
+  pointer-events: none;
+}
+
+.leaflet-tooltip.hydro-tooltip::before,
+.hydro-tooltip::before {
+  display: none !important;
+}
+
+/* Animated Flow Dashes on SVG Paths */
+@keyframes hydro-flow-forward {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hydro-flow-reverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 32;
+  }
+}
+
+.hydro-pipe-flow-forward {
+  animation: hydro-flow-forward var(--flow-duration, 1.4s) linear infinite;
+}
+
+.hydro-pipe-flow-reverse {
+  animation: hydro-flow-reverse var(--flow-duration, 1.4s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hydro-pipe-flow-forward,
+  .hydro-pipe-flow-reverse {
+    animation: none;
+  }
+}
+
+/* Subtle anomaly ring pulse strictly for live hydraulic alarms */
+@keyframes hydro-alarm-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.hydro-alarm-pulse {
+  animation: hydro-alarm-ring 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Live MQTT telemetry active green blinking dot */
+@keyframes hydro-mqtt-blink {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
+  }
+  50% {
+    opacity: 0.45;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0);
+  }
+}
+
+.hydro-mqtt-live-dot {
+  background-color: #10b981;
+  animation: hydro-mqtt-blink 1.25s ease-in-out infinite;
+}
+
+.hydro-mqtt-idle-dot {
+  background-color: #059669;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hydro-mqtt-live-dot {
+    animation: none;
+  }
+}
+
+/* Keep tooltips uniformly dark high-contrast on bright Street/Topo basemaps too */
+
+/* Industrial pump impeller spin when pump status is ON */
+@keyframes hydro-impeller-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hydro-impeller-active {
+  animation: hydro-impeller-spin 1.8s linear infinite;
+  transform-origin: center;
+}
+
+/* Subtle horizontal liquid wave drift inside tank level cylinder */
+@keyframes hydro-wave-drift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.hydro-liquid-wave {
+  animation: hydro-wave-drift 4.2s linear infinite;
+}
+
+/* Gentle alert blink strictly for active hydraulic anomalies */
+@keyframes hydro-alert-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.hydro-alert-blink {
+  animation: hydro-alert-blink 1.4s ease-in-out infinite;
+}
+
+/* Subtle pipe glow halo class for dark basemap */
+.hydro-pipe-glow {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hydro-impeller-active,
+  .hydro-liquid-wave,
+  .hydro-alert-blink {
+    animation: none;
+  }
+}
+
+/* Thin custom scrollbars for SCADA panels */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.38);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
